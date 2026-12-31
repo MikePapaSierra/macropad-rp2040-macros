@@ -23,6 +23,7 @@ from adafruit_macropad import MacroPad
 # CONFIGURABLES ------------------------
 
 MACRO_FOLDER = '/macros'
+DISPLAY_TIMEOUT = 300 # Seconds without input before the OLED sleeps, 0 = never
 
 
 # CLASSES AND FUNCTIONS ----------------
@@ -52,6 +53,13 @@ class App:
         macropad.stop_tone()
         macropad.pixels.show()
         macropad.display.refresh()
+
+def note_activity():
+    """ Restart the inactivity countdown and wake the OLED if asleep. """
+    global last_activity # pylint: disable=global-statement
+    last_activity = time.monotonic()
+    if macropad.display_sleep:
+        macropad.display_sleep = False
 
 
 # INITIALIZATION -----------------------
@@ -100,15 +108,22 @@ if not apps:
 last_position = None
 last_encoder_switch = macropad.encoder_switch_debounced.pressed
 app_index = 0
+last_activity = time.monotonic()
 apps[app_index].switch()
 
 
 # MAIN LOOP ----------------------------
 
 while True:
+    # Turn the OLED off when idle, to prevent burn-in. Any input wakes it.
+    if (DISPLAY_TIMEOUT and not macropad.display_sleep and
+            time.monotonic() - last_activity >= DISPLAY_TIMEOUT):
+        macropad.display_sleep = True
+
     # Read encoder position. If it's changed, switch apps.
     position = macropad.encoder
     if position != last_position:
+        note_activity()
         app_index = position % len(apps)
         apps[app_index].switch()
         last_position = position
@@ -119,6 +134,7 @@ while True:
     macropad.encoder_switch_debounced.update()
     encoder_switch = macropad.encoder_switch_debounced.pressed
     if encoder_switch != last_encoder_switch:
+        note_activity()
         last_encoder_switch = encoder_switch
         if len(apps[app_index].macros) < 13:
             continue    # No 13th macro, just resume main loop
@@ -126,6 +142,8 @@ while True:
         pressed = encoder_switch
     else:
         event = macropad.keys.events.get()
+        if event:
+            note_activity()
         if not event or event.key_number >= len(apps[app_index].macros):
             continue # No key events, or no corresponding macro, resume loop
         key_number = event.key_number
