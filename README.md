@@ -1,5 +1,16 @@
 # macropad-rp2040-macros
 
+> [!NOTE]
+> **This project is archived and no longer maintained (January 2027).**
+>
+> I replaced the MACROPAD with [PhoneBox](https://github.com/ersinkoc/phonebox),
+> which turns an old phone and tablet into desk control panels. It is more
+> convenient and more flexible for me than a fixed 12-key pad.
+>
+> My PhoneBox setup is in
+> [ansible-workstation-playbook](https://github.com/MikePapaSierra/ansible-workstation-playbook#phonebox-desk-panel).
+> The code here stays available for anyone with a MACROPAD RP2040.
+
 CircuitPython configuration and macro definitions for my [Adafruit MACROPAD
 RP2040](https://www.adafruit.com/product/5100), used mainly for stream
 control (OBS/Twitch) while streaming public cloud (AWS, GCP) content, DIY
